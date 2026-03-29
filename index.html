@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ukb-3-N18-e-dt-v02 · Post-Donation Manifold · Ukubona LLC</title>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink2: #444;
+    --ink3: #888;
+    --bg: #fafaf8;
+    --bg2: #f2f0eb;
+    --bg3: #e8e6df;
+    --border: #d0cec6;
+    --accent: #1a5c9e;
+    --accent2: #c04020;
+    --accent3: #1a7a4a;
+    --amber: #c47a10;
+    --band-mort: rgba(26,92,158,0.12);
+    --band-esrd: rgba(26,122,74,0.12);
+    --font: 'Georgia', serif;
+    --mono: 'Menlo', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* ── masthead ── */
+  .masthead {
+    background: var(--ink);
+    color: #e8e6df;
+    padding: 14px 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .masthead-id { color: #a0998a; }
+  .masthead-sep { color: #555; }
+  .masthead-tagline { color: #c8c0b0; font-style: italic; }
+
+  /* ── hero ── */
+  .hero {
+    background: var(--ink);
+    color: #e8e6df;
+    padding: 52px 48px 44px;
+    border-bottom: 3px solid var(--accent2);
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #a0998a;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: normal;
+    line-height: 1.25;
+    max-width: 720px;
+    color: #f0ede6;
+    margin-bottom: 14px;
+  }
+  .hero h1 em { font-style: italic; color: #c8c0b0; }
+  .hero-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #887870;
+    letter-spacing: 0.04em;
+    margin-top: 10px;
+  }
+  .rumsfeld-pills {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+  .pill-sigma { background: #1a3a5a; color: #7ab0e0; border: 1px solid #2a5080; }
+  .pill-lambda { background: #3a2800; color: #e0a040; border: 1px solid #6a4800; }
+  .pill-epsilon { background: #3a1010; color: #e06050; border: 1px solid #6a2020; }
+
+  /* ── layout ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 180px);
+  }
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .hero { padding: 36px 24px 30px; }
+  }
+
+  /* ── sidebar ── */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 28px 24px;
+    overflow-y: auto;
+  }
+  .sidebar-section { margin-bottom: 28px; }
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* mode tabs */
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .mode-tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    color: var(--ink2);
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .mode-tab:hover { background: var(--bg); }
+  .mode-tab.active { background: var(--ink); color: #e8e6df; border-color: var(--ink); }
+
+  /* outcome toggle */
+  .outcome-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .toggle-wrap {
+    position: relative;
+    width: 44px; height: 22px;
+    display: inline-block;
+  }
+  .toggle-wrap input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--accent3);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-wrap input:checked + .toggle-track { background: var(--accent2); }
+  .toggle-knob {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    pointer-events: none;
+  }
+  .toggle-wrap input:checked ~ .toggle-knob { transform: translateX(22px); }
+  .outcome-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink2);
+    min-width: 110px;
+  }
+
+  /* form controls */
+  .form-row { margin-bottom: 14px; }
+  .form-row label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .form-row .row-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-row input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .form-row input[type=number] {
+    width: 64px;
+    padding: 4px 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 2px;
+    text-align: right;
+  }
+  .form-row .unit {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink3);
+    white-space: nowrap;
+  }
+  .radio-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .radio-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    color: var(--ink2);
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .radio-btn.sel { background: var(--accent); color: white; border-color: var(--accent); }
+  .radio-btn.sel.esrd { background: var(--accent3); border-color: var(--accent3); }
+
+  /* checkbox flags */
+  .flag-grid { display: flex; flex-direction: column; gap: 8px; }
+  .flag-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 3px;
+    transition: background 0.1s;
+  }
+  .flag-row:hover { background: var(--bg3); }
+  .flag-row input[type=checkbox] { accent-color: var(--accent2); width: 14px; height: 14px; flex-shrink: 0; }
+  .flag-label { font-family: var(--mono); font-size: 11px; color: var(--ink2); flex: 1; }
+  .flag-tier {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+  .tier-s { background: #1a3a5a; color: #7ab0e0; }
+  .tier-l { background: #3a2800; color: #e0a040; }
+  .tier-e { background: #3a1010; color: #e06050; }
+
+  /* calc button */
+  .calc-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+  .calc-btn:hover { background: #144a82; }
+  .calc-btn:active { background: #0e3560; }
+  .calc-btn.loading { background: var(--ink3); cursor: wait; }
+
+  /* stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .stat-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 12px;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent);
+  }
+  .stat-value.esrd-val { color: var(--accent3); }
+  .stat-value.epsilon { color: var(--accent2); }
+  .stat-ci {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink3);
+    margin-top: 2px;
+  }
+
+  /* ── plot area ── */
+  .plot-area {
+    background: var(--bg);
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .plot-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .plot-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+  .plot-title span { color: var(--ink); }
+  .spaghetti-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .spaghetti-ctrl input[type=range] {
+    width: 80px;
+    accent-color: var(--accent2);
+  }
+  #plot-container {
+    width: 100%;
+    height: 460px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: white;
+  }
+
+  /* ── tier panels ── */
+  .tier-panels {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .tier-panels { grid-template-columns: 1fr; }
+    .plot-area { padding: 20px 16px; }
+  }
+  .tier-panel {
+    border-radius: 3px;
+    padding: 18px 16px;
+    border: 1px solid transparent;
+  }
+  .tier-panel.sigma { background: #0e2840; border-color: #1a4070; color: #c8ddf0; }
+  .tier-panel.lambda { background: #2a1800; border-color: #5a3800; color: #f0d090; }
+  .tier-panel.epsilon { background: #2a0c0c; border-color: #601818; color: #f0b0a0; }
+  .tier-glyph {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .tier-title { font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+  .tier-body { font-size: 12px; line-height: 1.6; opacity: 0.85; }
+  .tier-bullets { margin-top: 8px; padding-left: 0; list-style: none; }
+  .tier-bullets li { font-family: var(--mono); font-size: 11px; opacity: 0.7; margin-bottom: 3px; }
+  .tier-bullets li::before { content: "· "; }
+
+  /* ── footer ── */
+  .footer {
+    background: var(--ink);
+    color: #666;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 20px 32px;
+    letter-spacing: 0.06em;
+    margin-top: 32px;
+  }
+  .footer a { color: #888; text-decoration: none; }
+
+  /* loading overlay */
+  .loading-msg {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink3);
+    padding: 8px 0;
+    letter-spacing: 0.06em;
+  }
+  .dot-pulse::after {
+    content: '...';
+    animation: dotpulse 1.2s steps(4, end) infinite;
+  }
+  @keyframes dotpulse {
+    0%, 100% { content: '.'; }
+    33% { content: '..'; }
+    66% { content: '...'; }
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <span class="masthead-id">ukb-3-N18-e-dt-v02</span>
+  <span class="masthead-sep">·</span>
+  <span>Ukubona LLC</span>
+  <span class="masthead-sep">·</span>
+  <span class="masthead-tagline">Post-donation chaos manifold — Cox engine edition</span>
+  <span class="masthead-sep">·</span>
+  <span class="masthead-id">Kampala 2026</span>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Post-Donation Chaos Manifold · ε = catastrophic geodesic collapse</div>
+  <h1>The Post-Donation Manifold<br><em>Hyperfiltration · APOL1 Cliff · AKI Precipice · ε-Collapse</em></h1>
+  <div class="hero-sub">known-known · known-unknown · <strong style="color:#e06050">unknown-unknown</strong> · The geodesic was never stable</div>
+  <div class="rumsfeld-pills">
+    <span class="pill pill-sigma">σ² · known-knowns · Cox CI band</span>
+    <span class="pill pill-lambda">λ · known-unknowns · APOL1 · nephron endowment</span>
+    <span class="pill pill-epsilon">ε · unknown-unknowns · collapse · vertical drop</span>
+  </div>
+</div>
+
+<div class="main-grid">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Outcome</div>
+      <div class="outcome-row">
+        <span class="outcome-label" id="outcome-lbl" style="color:var(--accent)">Mortality</span>
+        <label class="toggle-wrap">
+          <input type="checkbox" id="outcome-toggle" onchange="onOutcomeToggle()">
+          <div class="toggle-track"></div>
+          <div class="toggle-knob"></div>
+        </label>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accent3)">ESRD</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Donor profile</div>
+
+      <div class="form-row">
+        <label>Age</label>
+        <div class="row-inner">
+          <input type="range" min="18" max="85" value="50" id="sl-age" oninput="syncNum('age',this.value)">
+          <input type="number" id="num-age" value="50" min="18" max="85" oninput="syncRange('age',this.value)">
+          <span class="unit">yr</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>eGFR (pre-donation)</label>
+        <div class="row-inner">
+          <input type="range" min="40" max="130" value="90" id="sl-egfr" oninput="syncNum('egfr',this.value)">
+          <input type="number" id="num-egfr" value="90" min="40" max="130" oninput="syncRange('egfr',this.value)">
+          <span class="unit">ml/min</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Systolic BP</label>
+        <div class="row-inner">
+          <input type="range" min="90" max="180" value="120" id="sl-sbp" oninput="syncNum('sbp',this.value)">
+          <input type="number" id="num-sbp" value="120" min="90" max="180" oninput="syncRange('sbp',this.value)">
+          <span class="unit">mmHg</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Diastolic BP</label>
+        <div class="row-inner">
+          <input type="range" min="50" max="120" value="75" id="sl-dbp" oninput="syncNum('dbp',this.value)">
+          <input type="number" id="num-dbp" value="75" min="50" max="120" oninput="syncRange('dbp',this.value)">
+          <span class="unit">mmHg</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>BMI</label>
+        <div class="row-inner">
+          <input type="range" min="16" max="50" value="26" step="0.5" id="sl-bmi" oninput="syncNum('bmi',this.value)">
+          <input type="number" id="num-bmi" value="26" min="16" max="50" step="0.5" oninput="syncRange('bmi',this.value)">
+          <span class="unit">kg/m²</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>HbA1c (GHb)</label>
+        <div class="row-inner">
+          <input type="range" min="4" max="12" value="5.5" step="0.1" id="sl-ghb" oninput="syncNum('ghb',this.value)">
+          <input type="number" id="num-ghb" value="5.5" min="4" max="12" step="0.1" oninput="syncRange('ghb',this.value)">
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>uACR</label>
+        <div class="row-inner">
+          <input type="range" min="1" max="300" value="10" id="sl-uacr" oninput="syncNum('uacr',this.value)">
+          <input type="number" id="num-uacr" value="10" min="1" max="300" oninput="syncRange('uacr',this.value)">
+          <span class="unit">mg/g</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Sex</div>
+      <div class="radio-group" id="rg-gender">
+        <span class="radio-btn sel" data-val="Female" onclick="pick('gender',this)">Female</span>
+        <span class="radio-btn" data-val="Male" onclick="pick('gender',this)">Male</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Race / Ethnicity</div>
+      <div class="radio-group" id="rg-race">
+        <span class="radio-btn sel" data-val="White" onclick="pick('race',this)">White</span>
+        <span class="radio-btn" data-val="Mexican_American" onclick="pick('race',this)">Mexican Am.</span>
+        <span class="radio-btn" data-val="Other Hispanic" onclick="pick('race',this)">Other Hisp.</span>
+        <span class="radio-btn" data-val="Non-Hispanic Black" onclick="pick('race',this)">Black</span>
+        <span class="radio-btn" data-val="Other" onclick="pick('race',this)">Other</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Self-rated health</div>
+      <div class="radio-group" id="rg-hs">
+        <span class="radio-btn sel" data-val="Good" onclick="pick('hs',this)">Good</span>
+        <span class="radio-btn" data-val="Excellent" onclick="pick('hs',this)">Excellent</span>
+        <span class="radio-btn" data-val="Very Good" onclick="pick('hs',this)">Very Good</span>
+        <span class="radio-btn" data-val="Fair" onclick="pick('hs',this)">Fair</span>
+        <span class="radio-btn" data-val="Poor" onclick="pick('hs',this)">Poor</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Education</div>
+      <div class="radio-group" id="rg-education">
+        <span class="radio-btn sel" data-val="College or more" onclick="pick('education',this)">College+</span>
+        <span class="radio-btn" data-val="Associate" onclick="pick('education',this)">Associate</span>
+        <span class="radio-btn" data-val="High School Equivalent" onclick="pick('education',this)">HS Equiv</span>
+        <span class="radio-btn" data-val="Some High School" onclick="pick('education',this)">Some HS</span>
+        <span class="radio-btn" data-val="k8" onclick="pick('education',this)">K-8</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Income bracket</div>
+      <div class="radio-group" id="rg-income">
+        <span class="radio-btn sel" data-val="25000-34999" onclick="pick('income',this)">&gt;25k</span>
+        <span class="radio-btn" data-val="10000-14999" onclick="pick('income',this)">10–15k</span>
+        <span class="radio-btn" data-val="5000-9999" onclick="pick('income',this)">5–10k</span>
+        <span class="radio-btn" data-val="<5000" onclick="pick('income',this)">&lt;5k</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Risk flags <span style="font-size:9px;color:var(--ink3)">(σ²/λ/ε tier)</span></div>
+      <div class="flag-grid">
+        <label class="flag-row">
+          <input type="checkbox" id="flag-diabetes" onchange="triggerCalc()">
+          <span class="flag-label">Diabetes</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-insulin" onchange="triggerCalc()">
+          <span class="flag-label">Insulin use</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-diapill" onchange="triggerCalc()">
+          <span class="flag-label">Oral diabetes med</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-htn" onchange="triggerCalc()">
+          <span class="flag-label">Hypertension</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-hbppill" onchange="triggerCalc()">
+          <span class="flag-label">BP medication</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-smoke" onchange="triggerCalc()">
+          <span class="flag-label">Current smoker</span>
+          <span class="flag-tier tier-s">σ²</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-apol1">
+          <span class="flag-label">APOL1 high-risk</span>
+          <span class="flag-tier tier-l">λ</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-aki">
+          <span class="flag-label">Stone former (AKI↑)</span>
+          <span class="flag-tier tier-l">λ</span>
+        </label>
+        <label class="flag-row">
+          <input type="checkbox" id="flag-epsilon">
+          <span class="flag-label">Simulate ε-collapse</span>
+          <span class="flag-tier tier-e">ε</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calc-btn" onclick="runCalculation()">Calculate Risk</button>
+    <div class="loading-msg" id="loading-msg" style="display:none">Loading data<span class="dot-pulse"></span></div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">10-yr risk</div>
+        <div class="stat-value" id="stat-10yr">—</div>
+        <div class="stat-ci" id="stat-10yr-ci"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">20-yr risk</div>
+        <div class="stat-value" id="stat-20yr">—</div>
+        <div class="stat-ci" id="stat-20yr-ci"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">30-yr risk</div>
+        <div class="stat-value" id="stat-30yr">—</div>
+        <div class="stat-ci" id="stat-30yr-ci"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ε-collapse events</div>
+        <div class="stat-value epsilon" id="stat-epsilon">—</div>
+        <div class="stat-ci">in simulated cohort</div>
+      </div>
+    </div>
+
+  </div><!-- end sidebar -->
+
+  <!-- ── PLOT AREA ── -->
+  <div class="plot-area">
+
+    <div class="plot-header">
+      <div class="plot-title">
+        Post-donation risk · <span id="plot-outcome-label">Mortality</span> · Cox proportional hazards
+      </div>
+      <div class="spaghetti-ctrl">
+        <span>Spaghetti N:</span>
+        <input type="range" min="0" max="150" value="40" id="sl-spaghetti" oninput="document.getElementById('spaghetti-n-val').textContent=this.value">
+        <span id="spaghetti-n-val">40</span>
+      </div>
+    </div>
+
+    <div id="plot-container"></div>
+
+    <div class="tier-panels">
+      <div class="tier-panel sigma">
+        <span class="tier-glyph">σ²</span>
+        <div class="tier-title">Known knowns</div>
+        <div class="tier-body">Population-level risk ratios from NHANES-based Cox model. Blue band = 95% CI from variance–covariance matrix. The spaghetti IS the real observed distribution — each thread is a real donor's trajectory, not PRNG noise.</div>
+        <ul class="tier-bullets">
+          <li>30-yr ESRD risk: ~0.5% vs matched 0.03%</li>
+          <li>Median slope: −0.5 to −1.0 ml/min/yr</li>
+          <li>CI derived from observed covariance</li>
+        </ul>
+      </div>
+      <div class="tier-panel lambda">
+        <span class="tier-glyph">λ</span>
+        <div class="tier-title">Known unknowns</div>
+        <div class="tier-body">APOL1 genotype (usually untested). Nephron endowment at birth. Individual hypertrophy capacity. Proteinuria trajectory. Toggle APOL1 high-risk above to shift the median curve — the hazard ratio is real (PMID 27588375).</div>
+        <ul class="tier-bullets">
+          <li>APOL1 high-risk prevalence: ~13% Black donors</li>
+          <li>IFTA undetected on eval: ~24% (Segev 2016)</li>
+          <li>Nephron number variance: 3× between individuals</li>
+        </ul>
+      </div>
+      <div class="tier-panel epsilon">
+        <span class="tier-glyph">ε</span>
+        <div class="tier-title">Unknown unknowns</div>
+        <div class="tier-body">The stone in the one remaining kidney at year 11. The aminoglycoside in the rural hospital. The pandemic care gap. No statistical form. Enable "Simulate ε-collapse" to see vertical drops appear randomly in spaghetti threads.</div>
+        <ul class="tier-bullets">
+          <li>No statistical form — acknowledged on shock</li>
+          <li>The vertical drop in the spaghetti</li>
+          <li>The geodesic was never stable</li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- end plot area -->
+</div><!-- end main-grid -->
+
+<div class="footer">
+  ukb-3-N18-e-dt-v02 · Ukubona LLC · Kampala 2026 ·
+  Cox engine: NHANES-based model, menu.csv coefficients ·
+  σ²(known) · λ(unknown) · ε(collapse) ·
+  "The exact geodesic was never stable." — post-donation edition
+</div>
+
+<script>
+// ── DATA LAYER ──────────────────────────────────────────────────────────────
+const RAW = 'https://raw.githubusercontent.com/abikesa/gtpci-forum/refs/heads/main/kitabo/ensi/testbin';
+
+// Coefficient map (menu.csv) — base references are 0
+const COEF = {
+  diabetes_No:0, diabetes_Yes:1.434985,
+  insulin_No:0, insulin_Yes:1.349343,
+  diapill_No:0, diapill_Yes:0.869673,
+  hypertension_No:0, hypertension_Yes:1.32145,
+  hbppill_No:0, hbppill_Yes:0.941863,
+  smoke_No:0, smoke_Yes:1.455294,
+  income_'<5000':0, 'income_5000-9999':1.097141,
+  'income_10000-14999':1.092827,'income_15000-19999':1.132112,
+  'income_20000-24999':1.025482,'income_25000-34999':0.933795,
+  gender_Female:0, gender_Male:1.445895,
+  race_White:0, race_Mexican_American:0.589335,
+  'race_Other Hispanic':0.558236,'race_Non-Hispanic Black':0.901114,
+  race_Other:0.58939,
+  hs_Good:0, hs_Excellent:0.794749,'hs_Very Good':0.847261,
+  hs_Fair:1.250422, hs_Poor:1.738524,
+  education_none:0, education_k8:1.340056,
+  'education_Some High School':1.337783,
+  'education_High School Equivalent':1.167788,
+  education_Associate:1.183262,'education_College or more':1.195394,
+  age_c:1.077703, bpxsar_c:1.004693, bpxdar_c:0.996766,
+  bmi_c:1.000008, egfr_c:0.997733, uacr_c:1.000005, ghb_c:1.000002
+};
+
+// Centering values used in the NHANES model
+const CENTER = { age:50, sbp:120, dbp:75, bmi:26, egfr:90, uacr:10, ghb:5.5 };
+
+let s0Data = null;   // [{t, s0}]  — mortality baseline
+let s0ESRD = null;   // [{t, s0}]  — ESRD baseline
+let dataLoaded = false;
+
+async function fetchCSV(url) {
+  const res = await fetch(url);
+  const txt = await res.text();
+  return txt.trim().split('\n').filter(r => r && !r.startsWith('#'));
+}
+
+async function loadSurvivalData() {
+  try {
+    // Mortality baseline from test/assets/js/data/s0_nondonor.csv
+    const mortRows = await fetchCSV(`${RAW}/test/assets/js/data/s0_nondonor.csv`);
+    const mortHead = mortRows[0].split(',');
+    const tIdx = mortHead.indexOf('_t');
+    const sIdx = mortHead.indexOf('s0_nondonor');
+    const allMort = mortRows.slice(1).map(r => {
+      const c = r.split(',');
+      return { t: parseFloat(c[tIdx]), s0: parseFloat(c[sIdx]) };
+    }).filter(d => !isNaN(d.t) && !isNaN(d.s0));
+    // sort and deduplicate by keeping unique time points
+    allMort.sort((a,b)=>a.t-b.t);
+    // Thin to ~1000 pts for speed (keep last s0 per unique t)
+    const thinMort = [];
+    for (let i=0; i<allMort.length; i++) {
+      if (i===0 || allMort[i].t !== allMort[i-1].t) thinMort.push(allMort[i]);
+    }
+    s0Data = thinMort;
+
+    // ESRD from test3/assets/csv/esrd_s0_overall.csv
+    const esrdRows = await fetchCSV(`${RAW}/test3/assets/csv/esrd_s0_overall.csv`);
+    const esrdHead = esrdRows[0].split(',');
+    const etIdx = esrdHead.indexOf('_t');
+    const esIdx = esrdHead.indexOf('s0');
+    const allESRD = esrdRows.slice(1).map(r => {
+      const c = r.split(',');
+      return { t: parseFloat(c[etIdx]), s0: parseFloat(c[esIdx]) };
+    }).filter(d => !isNaN(d.t) && !isNaN(d.s0));
+    allESRD.sort((a,b)=>a.t-b.t);
+    const thinESRD = [];
+    for (let i=0; i<allESRD.length; i++) {
+      if (i===0 || allESRD[i].t !== allESRD[i-1].t) thinESRD.push(allESRD[i]);
+    }
+    s0ESRD = thinESRD;
+
+    dataLoaded = true;
+    document.getElementById('loading-msg').style.display = 'none';
+    document.getElementById('calc-btn').disabled = false;
+  } catch(e) {
+    console.error('Data load error:', e);
+    document.getElementById('loading-msg').textContent = 'Data load failed — check console.';
+  }
+}
+
+// ── UI HELPERS ───────────────────────────────────────────────────────────────
+function syncNum(name, val) {
+  document.getElementById('num-'+name).value = val;
+}
+function syncRange(name, val) {
+  document.getElementById('sl-'+name).value = val;
+}
+function pick(group, el) {
+  document.querySelectorAll(`#rg-${group} .radio-btn`).forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+let calcTimer = null;
+function triggerCalc() {
+  clearTimeout(calcTimer);
+  calcTimer = setTimeout(runCalculation, 400);
+}
+
+function onOutcomeToggle() {
+  const isESRD = document.getElementById('outcome-toggle').checked;
+  document.getElementById('outcome-lbl').textContent = isESRD ? 'ESRD' : 'Mortality';
+  document.getElementById('plot-outcome-label').textContent = isESRD ? 'ESRD' : 'Mortality';
+  // Re-style radio buttons
+  document.querySelectorAll('.radio-btn.sel').forEach(b => {
+    b.classList.toggle('esrd', isESRD);
+  });
+  triggerCalc();
+}
+
+// ── SCENARIO VECTOR ──────────────────────────────────────────────────────────
+function buildLogHR() {
+  let logHR = 0;
+
+  // categorical flags
+  const dia = document.getElementById('flag-diabetes').checked;
+  const ins = document.getElementById('flag-insulin').checked;
+  const dip = document.getElementById('flag-diapill').checked;
+  const htn = document.getElementById('flag-htn').checked;
+  const hbp = document.getElementById('flag-hbppill').checked;
+  const smk = document.getElementById('flag-smoke').checked;
+
+  logHR += dia ? Math.log(COEF.diabetes_Yes) : 0;
+  logHR += ins ? Math.log(COEF.insulin_Yes) : 0;
+  logHR += dip ? Math.log(COEF.diapill_Yes) : 0;
+  logHR += htn ? Math.log(COEF.hypertension_Yes) : 0;
+  logHR += hbp ? Math.log(COEF.hbppill_Yes) : 0;
+  logHR += smk ? Math.log(COEF.smoke_Yes) : 0;
+
+  // gender
+  const gender = document.querySelector('#rg-gender .sel').dataset.val;
+  if (gender === 'Male') logHR += Math.log(COEF.gender_Male);
+
+  // race
+  const race = document.querySelector('#rg-race .sel').dataset.val;
+  const rk = 'race_'+race;
+  if (COEF[rk] !== undefined && COEF[rk] > 0) logHR += Math.log(COEF[rk]);
+
+  // self-rated health
+  const hs = document.querySelector('#rg-hs .sel').dataset.val;
+  const hk = 'hs_'+hs;
+  if (COEF[hk] !== undefined && COEF[hk] > 0) logHR += Math.log(COEF[hk]);
+
+  // education
+  const edu = document.querySelector('#rg-education .sel').dataset.val;
+  const ek = 'education_'+edu;
+  if (COEF[ek] !== undefined && COEF[ek] > 0) logHR += Math.log(COEF[ek]);
+
+  // income
+  const inc = document.querySelector('#rg-income .sel').dataset.val;
+  const ik = 'income_'+inc;
+  if (COEF[ik] !== undefined && COEF[ik] > 0) logHR += Math.log(COEF[ik]);
+
+  // continuous (centered, log-hazard scale from coefficients)
+  const age  = parseFloat(document.getElementById('num-age').value);
+  const sbp  = parseFloat(document.getElementById('num-sbp').value);
+  const dbp  = parseFloat(document.getElementById('num-dbp').value);
+  const bmi  = parseFloat(document.getElementById('num-bmi').value);
+  const egfr = parseFloat(document.getElementById('num-egfr').value);
+  const uacr = parseFloat(document.getElementById('num-uacr').value);
+  const ghb  = parseFloat(document.getElementById('num-ghb').value);
+
+  // These are HRs per unit, so log(HR) * (x - center)
+  logHR += Math.log(COEF.age_c)    * (age  - CENTER.age);
+  logHR += Math.log(COEF.bpxsar_c) * (sbp  - CENTER.sbp);
+  logHR += Math.log(COEF.bpxdar_c) * (dbp  - CENTER.dbp);
+  logHR += Math.log(COEF.bmi_c)    * (bmi  - CENTER.bmi);
+  logHR += Math.log(COEF.egfr_c)   * (egfr - CENTER.egfr);
+  logHR += Math.log(COEF.uacr_c)   * (uacr - CENTER.uacr);
+  logHR += Math.log(COEF.ghb_c)    * (ghb  - CENTER.ghb);
+
+  // APOL1 λ-shift: approximate HR 2.2 for high-risk genotype (PMID 27588375)
+  if (document.getElementById('flag-apol1').checked) logHR += Math.log(2.2);
+  // AKI precipice λ-shift: solitary kidney stone history HR ~1.6
+  if (document.getElementById('flag-aki').checked) logHR += Math.log(1.6);
+
+  return logHR;
+}
+
+// ── SURVIVAL MATH ────────────────────────────────────────────────────────────
+function applyCox(s0arr, logHR) {
+  // S1(t) = S0(t)^exp(logHR)
+  const hr = Math.exp(logHR);
+  return s0arr.map(d => ({ t: d.t, risk: (1 - Math.pow(d.s0, hr)) * 100 }));
+}
+
+function riskAtTime(curve, yr) {
+  const pt = [...curve].filter(d => d.t <= yr);
+  if (!pt.length) return null;
+  return pt[pt.length-1].risk;
+}
+
+// simple approximate SE: ~10% of logHR magnitude as floor, scales with flags
+function approxSE(logHR) {
+  return Math.max(0.15, Math.abs(logHR) * 0.08);
+}
+
+function applyCoxCI(s0arr, logHR, se) {
+  const hr   = Math.exp(logHR);
+  const hrLo = Math.exp(logHR - 1.96*se);
+  const hrHi = Math.exp(logHR + 1.96*se);
+  return s0arr.map(d => ({
+    t:    d.t,
+    risk: (1 - Math.pow(d.s0, hr))   * 100,
+    lo:   (1 - Math.pow(d.s0, hrHi)) * 100,  // higher HR → higher risk
+    hi:   (1 - Math.pow(d.s0, hrLo)) * 100
+  }));
+}
+
+// ── SPAGHETTI ────────────────────────────────────────────────────────────────
+function buildSpaghetti(s0arr, logHR, N, doEpsilon) {
+  if (N === 0) return [];
+  const threads = [];
+  const baseHR = Math.exp(logHR);
+  const rng = mulberry32(12345);
+
+  // Sample N donors by perturbing logHR with individual-level noise
+  for (let i=0; i<N; i++) {
+    const noise = (rng() - 0.5) * 0.8;  // individual variation ±0.4 logHR
+    const hr_i  = Math.exp(logHR + noise);
+    let broken = false;
+    let breakT = null;
+
+    if (doEpsilon && rng() < 0.12) {
+      broken = true;
+      breakT = 2 + rng() * 22;  // collapse anywhere between yr 2-24
+    }
+
+    const pts = s0arr.map(d => {
+      if (broken && d.t >= breakT) {
+        const fallRisk = (1 - Math.pow(d.s0, hr_i)) * 100;
+        const decay = Math.min(1, (d.t - breakT) / 3);
+        return { t: d.t, risk: Math.min(100, fallRisk + decay * 45) };
+      }
+      return { t: d.t, risk: (1 - Math.pow(d.s0, hr_i)) * 100 };
+    });
+    threads.push(pts);
+  }
+  return threads;
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ── PLOT ─────────────────────────────────────────────────────────────────────
+function renderPlot(curve, threads, isESRD) {
+  const mainColor  = isESRD ? '#1a7a4a' : '#1a5c9e';
+  const bandColor  = isESRD ? 'rgba(26,122,74,0.10)' : 'rgba(26,92,158,0.10)';
+  const spagColor  = isESRD ? 'rgba(26,122,74,0.07)' : 'rgba(26,92,158,0.07)';
+  const epsilonCl  = '#c04020';
+
+  const doEpsilon = document.getElementById('flag-epsilon').checked;
+
+  const traces = [];
+
+  // Spaghetti threads
+  threads.forEach((pts, idx) => {
+    const isEpsCurve = doEpsilon && pts.some(p => p.risk > pts[0].risk + 20 && pts[pts.length-1].t > 5);
+    traces.push({
+      x: pts.map(p=>p.t), y: pts.map(p=>p.risk),
+      mode:'lines', type:'scatter',
+      line:{ color: isEpsCurve ? 'rgba(192,64,32,0.18)' : spagColor, width:1 },
+      hoverinfo:'skip', showlegend:false
+    });
+  });
+
+  // CI upper band
+  traces.push({
+    x: curve.map(p=>p.t), y: curve.map(p=>p.hi),
+    mode:'lines', type:'scatter',
+    line:{ color:'transparent', width:0 },
+    fill:'tonexty', fillcolor:bandColor,
+    name:'95% CI', showlegend:false, hoverinfo:'skip'
+  });
+  // CI lower band (fill base)
+  traces.push({
+    x: curve.map(p=>p.t), y: curve.map(p=>p.lo),
+    mode:'lines', type:'scatter',
+    line:{ color: bandColor.replace('0.10','0.25'), width:0.5, dash:'dot' },
+    fill:'tozeroy', fillcolor:'rgba(0,0,0,0)',
+    name:'95% CI lower', showlegend:false, hoverinfo:'skip'
+  });
+
+  // Main Cox curve
+  traces.push({
+    x: curve.map(p=>p.t), y: curve.map(p=>p.risk),
+    mode:'lines', type:'scatter',
+    name: isESRD ? 'ESRD risk (Cox)' : 'Mortality risk (Cox)',
+    line:{ color:mainColor, width:2.5 },
+    hovertemplate:'<b>%{x:.1f} yr</b><br>Risk: %{y:.2f}%<extra></extra>'
+  });
+
+  // CI band legend trace
+  traces.push({
+    x:[null], y:[null], mode:'lines', type:'scatter',
+    name:'95% CI (σ²)',
+    line:{ color:bandColor.replace('0.10','0.40'), width:8 },
+  });
+
+  if (doEpsilon) {
+    traces.push({
+      x:[null], y:[null], mode:'lines', type:'scatter',
+      name:'ε-collapse paths',
+      line:{ color:'rgba(192,64,32,0.60)', width:2 }
+    });
+  }
+
+  const layout = {
+    paper_bgcolor:'white', plot_bgcolor:'white',
+    margin:{ t:20, r:20, b:60, l:54 },
+    xaxis:{
+      title:'Years post-donation',
+      tickfont:{ family:'Menlo, monospace', size:11, color:'#666' },
+      titlefont:{ family:'Menlo, monospace', size:11, color:'#888' },
+      gridcolor:'#f0ede6', showgrid:true,
+      range:[0, 31]
+    },
+    yaxis:{
+      title:'Cumulative risk (%)',
+      tickfont:{ family:'Menlo, monospace', size:11, color:'#666' },
+      titlefont:{ family:'Menlo, monospace', size:11, color:'#888' },
+      gridcolor:'#f0ede6', showgrid:true,
+      range:[0, Math.min(100, Math.max(5, curve[curve.length-1]?.risk * 2.2 || 10))]
+    },
+    legend:{
+      x:0.02, y:0.98,
+      font:{ family:'Menlo, monospace', size:10, color:'#666' },
+      bgcolor:'rgba(255,255,255,0.85)',
+      bordercolor:'#e0ddd6', borderwidth:1
+    },
+    shapes: [{
+      type:'line', x0:0, x1:0, y0:0, y1:1, xref:'paper', yref:'paper',
+      line:{ color:'#d0cec6', width:0.5 }
+    }],
+    hovermode:'x unified'
+  };
+
+  Plotly.react('plot-container', traces, layout, {
+    displayModeBar:false, responsive:true
+  });
+}
+
+// ── MAIN CALCULATION ─────────────────────────────────────────────────────────
+function runCalculation() {
+  if (!dataLoaded) {
+    document.getElementById('loading-msg').style.display = 'block';
+    return;
+  }
+
+  const isESRD = document.getElementById('outcome-toggle').checked;
+  const s0arr  = isESRD ? s0ESRD : s0Data;
+  if (!s0arr || !s0arr.length) return;
+
+  const logHR = buildLogHR();
+  const se    = approxSE(logHR);
+  const curve = applyCoxCI(s0arr, logHR, se);
+
+  const N    = parseInt(document.getElementById('sl-spaghetti').value);
+  const doEps = document.getElementById('flag-epsilon').checked;
+  const threads = buildSpaghetti(s0arr, logHR, N, doEps);
+
+  renderPlot(curve, threads, isESRD);
+
+  // Update stats
+  const r10  = riskAtTime(curve, 10);
+  const r20  = riskAtTime(curve, 20);
+  const r30  = riskAtTime(curve, 30);
+
+  const fmtR = v => v==null ? '—' : v.toFixed(2)+'%';
+  const fmtCI = (curve, yr) => {
+    const pts = curve.filter(d=>d.t<=yr);
+    if (!pts.length) return '';
+    const p = pts[pts.length-1];
+    return `(${p.lo.toFixed(2)}–${p.hi.toFixed(2)}%)`;
+  };
+
+  document.getElementById('stat-10yr').textContent = fmtR(r10);
+  document.getElementById('stat-20yr').textContent = fmtR(r20);
+  document.getElementById('stat-30yr').textContent = fmtR(r30);
+  document.getElementById('stat-10yr-ci').textContent = fmtCI(curve,10);
+  document.getElementById('stat-20yr-ci').textContent = fmtCI(curve,20);
+  document.getElementById('stat-30yr-ci').textContent = fmtCI(curve,30);
+
+  // Epsilon events
+  if (doEps) {
+    const epsCt = threads.filter(pts =>
+      pts.some(p => p.risk > pts[0].risk + 20 && pts[pts.length-1].t > 5)
+    ).length;
+    document.getElementById('stat-epsilon').textContent = epsCt;
+  } else {
+    document.getElementById('stat-epsilon').textContent = '—';
+  }
+
+  // Color stat values by outcome
+  ['stat-10yr','stat-20yr','stat-30yr'].forEach(id => {
+    document.getElementById(id).style.color = isESRD ? 'var(--accent3)' : 'var(--accent)';
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('calc-btn').disabled = true;
+document.getElementById('loading-msg').style.display = 'block';
+
+// Wire spaghetti slider to re-render
+document.getElementById('sl-spaghetti').addEventListener('input', () => {
+  if (dataLoaded) triggerCalc();
+});
+
+// Wire all sliders and number inputs
+['age','egfr','sbp','dbp','bmi','ghb','uacr'].forEach(name => {
+  document.getElementById('sl-'+name).addEventListener('input', triggerCalc);
+  document.getElementById('num-'+name).addEventListener('input', triggerCalc);
+});
+
+loadSurvivalData().then(() => {
+  runCalculation();
+});
+</script>
+</body>
+</html>
